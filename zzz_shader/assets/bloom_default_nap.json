@@ -1,0 +1,22 @@
+{
+  "schema": "zzz-toon-native-bloom/1",
+  "enabled": true,
+  "source": "builtin:frame5386.rdc",
+  "scope": "ZZZ Real Capture 4-Layer NAP Bloom (EID 11924-12052 + UberPost EID 12148)",
+  "resolution_policy": "normalized-height",
+  "output_alpha": "native",
+  "reference_resolution": [2544, 1440],
+  "base_size": [453, 256],
+  "compose_size": [1272, 720],
+  "threshold": 0.44999998807907104,
+  "prefilter_gain": 1.0,
+  "intensity": 1.0,
+  "weights": [0.30000001192092896, 0.30000001192092896, 0.25999999046325684, 0.15000000596046448],
+  "layers": [
+    {"size": [200, 113], "kernel": 9},
+    {"size": [117, 66], "kernel": 16},
+    {"size": [46, 26], "kernel": 20}
+  ],
+  "intermediate_storage": "r11g11b10_truncate",
+  "atlas": {"size": [200, 211], "rows_from_v0": [98, 30, 2]}
+}

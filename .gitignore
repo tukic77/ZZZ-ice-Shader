@@ -1,0 +1,15 @@
+# Python caches
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Blender temporary files
+*.blend1
+*.blend2
+
+# Pre-packaged release zip (upload to GitHub Releases instead of committing to Git history)
+release_zips/
+
+# OS metadata
+.DS_Store
+Thumbs.db
