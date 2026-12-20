@@ -270,6 +270,11 @@ class ZZZSHADER_PT_main(bpy.types.Panel):
             top_row.scale_y = 1.3
             top_row.operator("zzz_shader.build_compositor", icon="NODE_COMPOSITING")
 
+            passes = box.row(align=True)
+            passes.enabled = "zzz_lut_weight" in scene.view_layers[0].aovs
+            passes.operator("zzz_shader.render_passes", text="精简渲染通道").full = False
+            passes.operator("zzz_shader.render_passes", text="恢复完整通道").full = True
+
             # Viewport live compositor toggle
             space = context.space_data
             vp_on = bool(space and space.type == "VIEW_3D" and getattr(space.shading, "use_compositor", "DISABLED") != "DISABLED")

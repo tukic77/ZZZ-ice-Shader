@@ -1,7 +1,7 @@
 """Blender Operators for ZZZ-SHADER N-Panel."""
 import bpy
 
-from . import blk_extractor, builder, compositor, detect, eye_pass, importer, lighting, presets, scanner, showcase, transfer
+from . import blk_extractor, builder, compositor, detect, eye_pass, importer, lighting, presets, render_passes, scanner, showcase, transfer
 
 
 class ZZZSHADER_OT_pick_armature(bpy.types.Operator):
@@ -105,6 +105,28 @@ class ZZZSHADER_OT_build_compositor(bpy.types.Operator):
             self.report({"ERROR"}, str(exc))
             return {"CANCELLED"}
         self.report({"INFO"}, s.last_status)
+        return {"FINISHED"}
+
+
+class ZZZSHADER_OT_render_passes(bpy.types.Operator):
+    bl_idname = "zzz_shader.render_passes"
+    bl_label = "配置 ZZZ 渲染通道"
+    bl_description = "精简独立版未使用的 AOV，或恢复完整通道供多层 EXR 和自定义合成使用"
+    bl_options = {"REGISTER", "UNDO"}
+
+    full: bpy.props.BoolProperty(name="完整通道", default=False)
+
+    def execute(self, context):
+        scene = context.scene
+        try:
+            count = render_passes.set_layout(scene, self.full)
+        except ValueError as exc:
+            self.report({"WARNING"}, str(exc))
+            return {"CANCELLED"}
+        compositor.sync_eye_layer(scene)
+        mode = "完整" if self.full else "精简"
+        scene.zzz_shader.last_status = f"已应用{mode}渲染通道，共 {count} 个 AOV"
+        self.report({"INFO"}, scene.zzz_shader.last_status)
         return {"FINISHED"}
 
 
@@ -375,6 +397,7 @@ CLASSES = (
     ZZZSHADER_OT_build_materials,
     ZZZSHADER_OT_setup_eye_through,
     ZZZSHADER_OT_build_compositor,
+    ZZZSHADER_OT_render_passes,
     ZZZSHADER_OT_toggle_viewport_compositor,
     ZZZSHADER_OT_reset_post_defaults,
     ZZZSHADER_OT_remove_compositor,

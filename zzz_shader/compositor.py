@@ -3,7 +3,7 @@ with live non-driver socket sync for Blender 5.2.2 NPR Port.
 """
 import bpy
 
-from . import eye_pass, presets, showcase
+from . import eye_pass, presets, render_passes, showcase
 
 TREE_NAME = "ZZZ_SHADER_Compositor"
 EYE_GROUP_NAME = "ZZZ_Shader_EyeThrough"
@@ -195,7 +195,7 @@ def _build_bloom_group(scene, native_bloom, profile):
     return bg
 
 
-def build_compositor(scene, settings):
+def build_compositor(scene, settings, *, reuse_bloom=False):
     """Build or refresh the full ZZZ-SHADER real-capture compositor cleanly."""
     native_color, native_bloom = _post_engine()
     native_color.register_passes(scene)
@@ -223,6 +223,10 @@ def build_compositor(scene, settings):
         tree["zzz_shader_compositor"] = True
         scene.compositing_node_group = tree
 
+    # Reconnecting the eye layer doesn't change the 1,000+ node Bloom graph.
+    # Keep explicit compositor refreshes as a way to rebuild it from scratch.
+    old_bloom = tree.nodes.get(NODE_BLOOM) if reuse_bloom else None
+    cached_bloom = getattr(old_bloom, "node_tree", None)
     tree.nodes.clear()
     if not any(getattr(i, "in_out", "") == "OUTPUT" for i in tree.interface.items_tree):
         tree.interface.new_socket("Image", in_out="OUTPUT", socket_type="NodeSocketColor")
@@ -279,7 +283,7 @@ def build_compositor(scene, settings):
     src = lut_node.outputs["结果"]
 
     # 3. Real Captured 4-Layer NAP Bloom (with live Intensity / Threshold / Prefilter Gain + Switch)
-    bg = _build_bloom_group(scene, native_bloom, bloom_profile)
+    bg = cached_bloom or _build_bloom_group(scene, native_bloom, bloom_profile)
     bloom_node = N.new("CompositorNodeGroup")
     bloom_node.name = NODE_BLOOM
     bloom_node.label = "实机 4 层 NAP Bloom"
@@ -331,6 +335,7 @@ def build_compositor(scene, settings):
     L.new(scroll_sw.outputs[0], go.inputs[0])
 
     sync_compositor_params(scene)
+    sync_eye_layer(scene)
     bg_label = " + 循环滚动背景" if settings.bg_mode == "SCROLLING_BG" else ""
     settings.last_status = "实机后处理合成器已就绪（LUT + 4层 Bloom" + (" + 眼透" if eye_vl else "") + bg_label + "）"
     return tree
@@ -359,6 +364,14 @@ def sync_lut_texture(scene):
         settings.last_status = f"已切换 LUT: {lut_profile['scope']}"
     except Exception as exc:
         settings.last_status = f"LUT 加载失败: {exc}"
+
+
+def sync_eye_layer(scene):
+    if has_zzz_compositor(scene):
+        node = scene.compositing_node_group.nodes.get(NODE_EYE)
+        render_passes.sync_eye(scene, node, scene.zzz_shader.enable_eye_through)
+    else:
+        render_passes.resume_eye(scene)
 
 
 def sync_compositor_params(scene):
@@ -406,6 +419,7 @@ def sync_compositor_params(scene):
 
 def remove_compositor(scene):
     """Remove the ZZZ-SHADER managed compositor cleanly."""
+    render_passes.resume_eye(scene)
     if has_zzz_compositor(scene):
         tree = scene.compositing_node_group
         scene.compositing_node_group = None

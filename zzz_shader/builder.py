@@ -11,12 +11,12 @@ from pathlib import Path
 import bpy
 import numpy as np
 
-from . import blk_extractor, compositor, detect, lighting, presets, scanner, showcase, transfer
+from . import blk_extractor, compositor, detect, lighting, presets, render_passes, scanner, showcase, transfer
 
 
 def _engine_modules():
-    from .engine import character, core, native_color, native_resolve
-    return character, core, native_color, native_resolve
+    from .engine import character, core
+    return character, core
 
 
 def _clear_mods(ob, prefix):
@@ -182,7 +182,7 @@ def _cleanup_unused_datablocks(old_mats):
 
 def build_character_shaders(context, settings):
     """Execute one-click ZZZ shader build on the target armature (FBX or PMX)."""
-    character, core, native_color, native_resolve = _engine_modules()
+    character, core = _engine_modules()
     scene = context.scene
     arm = settings.target_armature
     if arm is None:
@@ -228,8 +228,7 @@ def build_character_shaders(context, settings):
         "outline_hair": character.DEFAULT_P["outline_hair"] * settings.outline_scale,
         "outline_face": character.DEFAULT_P["outline_face"] * settings.outline_scale,
     })
-    native_resolve.register_passes(scene)
-    native_color.register_passes(scene)
+    render_passes.register_main(scene)
     _prepare_texture_table(settings, core)
     sun = lighting.apply_body_shadow(scene, settings)
 

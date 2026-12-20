@@ -3,7 +3,7 @@
 bl_info = {
     "name": "ZZZ-SHADER (独立版)",
     "author": "ZZZ-SHADER Tooling",
-    "version": (1, 4, 2),
+    "version": (1, 4, 3),
     "blender": (5, 2, 0),
     "location": "3D View > Sidebar (N) > zzz-Ice*",
     "description": "零外部依赖独立版：选定目录一键导入 PMX/FBX 并自动匹配全部路径、离线 .blk 自动回填 UV/顶点色、一键生成实机材质/相机灯源/眼透/循环背景与 LUT+Bloom 合成器",
@@ -11,6 +11,7 @@ bl_info = {
 }
 
 import importlib
+from . import render_passes
 
 if "bpy" in locals():
     for _mod in (
@@ -23,6 +24,7 @@ if "bpy" in locals():
         importer,
         lighting,
         showcase,
+        render_passes,
         eye_pass,
         compositor,
         builder,

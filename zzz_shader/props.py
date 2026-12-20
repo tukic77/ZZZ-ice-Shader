@@ -35,7 +35,13 @@ def _on_armature_changed(self, context):
 
 def _on_compositor_param_changed(self, context):
     from . import compositor
-    compositor.sync_compositor_params(context.scene)
+    compositor.sync_compositor_params(self.id_data)
+
+
+def _on_eye_enabled_changed(self, context):
+    from . import compositor
+    compositor.sync_compositor_params(self.id_data)
+    compositor.sync_eye_layer(self.id_data)
 
 
 def _on_lut_source_changed(self, context):
@@ -345,7 +351,7 @@ class ZZZShaderSettings(bpy.types.PropertyGroup):
     enable_eye_through: BoolProperty(
         name="启用眼透 / 眉透",
         default=True,
-        update=_on_compositor_param_changed,
+        update=_on_eye_enabled_changed,
     )
     eye_through_strength: FloatProperty(
         name="眼透强度",

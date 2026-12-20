@@ -3,10 +3,9 @@ import bpy
 import numpy as np
 from mathutils import Vector
 
-from . import detect
+from . import detect, render_passes
+from .render_passes import EYE_LAYER
 
-EYE_LAYER = "ZZZ_EyePass"
-AOV_NAMES = ("zzz_hair", "zzz_eyes", "zzz_brows")
 PROXY_TAG = "zzz_eyepass_proxy"
 HIDE_HAIR_GN_NAME = "ZZZ_HideHairForEyePass"
 
@@ -456,17 +455,12 @@ def setup_eye_through_pipeline(context, settings):
         lc.exclude = (lc.collection != col)
     eye_vl.use_pass_combined = True
 
-    for vl in (main_vl, eye_vl):
-        for aov_name in AOV_NAMES:
-            if aov_name not in vl.aovs:
-                a = vl.aovs.add()
-                a.name = aov_name
-                a.type = "VALUE"
+    render_passes.register_masks(scene, eye_vl)
 
     # Refresh compositor if already present so ZZZ_EyePass hooks in immediately
     from . import compositor
     if compositor.has_zzz_compositor(scene):
-        compositor.build_compositor(scene, settings)
+        compositor.build_compositor(scene, settings, reuse_bloom=True)
 
     info = (
         f"眼透管线已就绪 ({fmt})：刘海材质 {len(hair_mats)} 个，"
